@@ -13,7 +13,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace LightlessKiss {
 public sealed class Setup : EditorWindow {
-    public const string Version="0.1.16";
+    public const string Version="0.1.17";
     const string PrefabFolder="Assets/LightlessKiss/Prefabs";
     const string Folder=PrefabFolder+"/Generated";
     const string SharedFolder=Folder+"/Shared";
@@ -182,7 +182,7 @@ public sealed class Setup : EditorWindow {
         if(GUILayout.Button("Reset zones, look and timing to original-like preset")){v.ResetLookAndTiming();status="Preset loaded. Click Apply settings to install it.";}
 
         EditorGUILayout.LabelField("Inputs",EditorStyles.boldLabel);
-        EditorGUILayout.HelpBox("The Real Kiss System expression submenu starts with normal kissing ON and SPS Activation OFF. Socket and plug switches start ON but require SPS Activation. Menu switches are saved.",MessageType.None);
+        EditorGUILayout.HelpBox("The Lightless Kiss expression submenu starts with normal kissing ON and SPS Activation OFF. Socket and plug switches start ON but require SPS Activation. Menu switches are saved.",MessageType.None);
         v.sps=EditorGUILayout.Toggle("Include SPS3 sockets",v.sps);
         if(v.sps){v.channels=EditorGUILayout.TextField("Socket channels",v.channels);v.ownSps=EditorGUILayout.Toggle("Allow own SPS3 sockets",v.ownSps);}
         v.plugs=EditorGUILayout.Toggle("Include SPS3 plugs",v.plugs);
@@ -527,7 +527,7 @@ public sealed class Setup : EditorWindow {
         submenu.controls=switches.Select(x=>new VRCExpressionsMenu.Control{name=x.label,type=VRCExpressionsMenu.Control.ControlType.Toggle,parameter=new VRCExpressionsMenu.Control.Parameter{name=x.parameter},value=1}).ToList();
         AssetDatabase.CreateAsset(submenu,AssetPath(prefix+"_KissSubmenu",".asset"));
         var menu=ScriptableObject.CreateInstance<VRCExpressionsMenu>();
-        menu.controls=new List<VRCExpressionsMenu.Control>{new VRCExpressionsMenu.Control{name="Real Kiss System",type=VRCExpressionsMenu.Control.ControlType.SubMenu,subMenu=submenu}};
+        menu.controls=new List<VRCExpressionsMenu.Control>{new VRCExpressionsMenu.Control{name="Lightless Kiss",type=VRCExpressionsMenu.Control.ControlType.SubMenu,subMenu=submenu}};
         AssetDatabase.CreateAsset(menu,AssetPath(prefix+"_Menu",".asset"));
         AddFullAsset(full,param);
         AddFullAsset(full,menu);

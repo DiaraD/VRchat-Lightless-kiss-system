@@ -17,13 +17,13 @@ extract it into the project). Prefabs are generated on first load in
 
 Drag both under the avatar and move the markers to the lip centre and fingertip. Optional
 settings: **Tools → Lightless Kiss → Settings**. The avatar FX and menu are never modified;
-VRCFury merges a separate controller and a "Real Kiss System" submenu.
+VRCFury merges a separate controller and a "Lightless Kiss" submenu.
 
 Full documentation, changelog and test plan: [`Assets/LightlessKiss/README.txt`](Assets/LightlessKiss/README.txt).
 
 ## Status
 
-Version 0.1.16. Mouth-to-mouth and finger tested in game; SPS plug fixes in 0.1.16 not yet
+Version 0.1.17. Mouth-to-mouth and finger tested in game; SPS plug fixes in 0.1.16 not yet
 re-tested; SPS sockets and original-RKS compatibility untested.
 
 ## Credits and relationship to the Real Kiss System

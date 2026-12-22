@@ -1,24 +1,29 @@
-LIGHTLESS KISS 0.1.16 — RELIABLE SPS PLUGS
+LIGHTLESS KISS 0.1.17 — OWN MENU NAME
 Standalone, light-free alternative to the Real Kiss System look for VRChat.
 Requires VRChat SDK 3.10.6+ (Material Contacts, VRC Head Chop) and VRCFury.
 
 INSTALL
 Extract this ZIP into the Unity project (it contains the Assets folder).
 Prefabs are generated on first load in Assets/LightlessKiss/Prefabs:
-  Lightless Kiss Mouth v0.1.16   (Armature Link -> Head)
+  Lightless Kiss Mouth v0.1.17   (Armature Link -> Head)
   Lightless Kiss Activator       (Armature Link -> Right Index Distal)
 Drag both directly under the avatar and move their markers to the lip centre
 and fingertip in the Scene view. Tools > Lightless Kiss > Generate or locate
 prefabs regenerates them if needed. The avatar FX and expression menu are
 never modified; VRCFury Full Controller merges a separate controller/menu.
 
-UPGRADING FROM 0.1.15 OR EARLIER
+UPGRADING FROM 0.1.16 OR EARLIER
 Easiest: delete the old mouth from the avatar and drag in the new
-"Lightless Kiss Mouth v0.1.16" prefab. Or keep it: Tools > Lightless Kiss >
+"Lightless Kiss Mouth v0.1.17" prefab. Or keep it: Tools > Lightless Kiss >
 Settings, drag the old mouth in, click "Reset zones, look and timing to
 original-like preset", then Apply settings. Apply rebuilds the controller
 (new timing logic), adds breath and the first-person Head Chop entry, and
 keeps the existing parameter IDs so saved menu choices survive.
+
+WHAT CHANGED IN 0.1.17
+- The in-game submenu is now called "Lightless Kiss" (was "Real Kiss
+  System"), so it is not confused with the original product. Saved menu
+  choices are unaffected. Existing mouths: open Settings and Apply once.
 
 WHAT CHANGED IN 0.1.16
 - SPS plugs: a plug's touch contact is a capsule along the whole shaft
@@ -120,7 +125,7 @@ Maintenance:
   older generated prefab.
 - Generated assets per Apply go to Prefabs/Generated/Applied/<name> <time>.
 
-IN-GAME MENU (Real Kiss System submenu, saved and synced)
+IN-GAME MENU (Lightless Kiss submenu, saved and synced)
   Kiss Enabled       ON   Master for normal mouth/finger and SPS effects.
   SPS Activation     OFF  Master for SPS interactions only.
   SPS Sockets        ON   Requires SPS Activation and Kiss Enabled.

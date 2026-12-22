@@ -1,4 +1,4 @@
-// Lightless Kiss breath puffs, v0.1.16. Independent implementation.
+// Lightless Kiss breath puffs, v0.1.17. Independent implementation.
 // Soft additive flipbook particles with a near-camera fade (so puffs never fill the
 // viewer's eyes) and gentle world-light scaling (so they do not glow in dark worlds).
 Shader "LightlessKiss/Breath"
