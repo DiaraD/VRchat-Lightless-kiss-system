@@ -47,3 +47,8 @@ Lightless Kiss is a separate, independently written system:
 
 This project is not affiliated with or endorsed by SuperNekoya. If you like the effect, consider
 supporting the original creator by buying the Real Kiss System.
+
+## License
+
+MIT, see [LICENSE](LICENSE). This covers the Lightless Kiss code and assets in this repository only,
+not the original Real Kiss System.
