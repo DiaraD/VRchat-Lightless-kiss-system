@@ -1,6 +1,8 @@
-![description](https://github.com/DiaraD/VRchat-Lightless-kiss-system/blob/main/VRChat_2026-12-23_16-02-03.422_3840x2160_wrld_8fb6757c-46c9-429c-8a0c-6b8e82c7cc52.png)
-
 # VRChat Lightless Kiss System
+
+![The strand between the tongue and a fingertip](docs/images/strand-tongue.jpg)
+
+![The strand stretched from the mouth to the hand](docs/images/strand-finger.jpg)
 
 A light-free alternative to the Real Kiss System look for VRChat avatars: a fine saliva-like strand
 between your lips and a partner's mouth, an activator fingertip, or an SPS3 socket/plug, plus
@@ -66,7 +68,7 @@ What the two prefabs add to an avatar with the default settings (PC), and the
 
 ## Credits and relationship to the Real Kiss System
 
-This project is inspired by the **Real Kiss System (RKS)** by SuperNekoya. RKS created the idea
+This project is inspired by the [**Real Kiss System (RKS)**](https://booth.pm/ja/items/5354575) by SuperNekoya. RKS created the idea
 of a kiss strand for VRChat avatars, and its look and feel are the target this project aims for.
 
 Lightless Kiss is a separate, independently written system:
@@ -84,7 +86,7 @@ Lightless Kiss is a separate, independently written system:
   start your strand. RKS cannot react to Lightless Kiss in return.
 
 This project is not affiliated with or endorsed by SuperNekoya. If you like the effect, consider
-supporting the original creator by buying the Real Kiss System.
+supporting the original creator by buying the [Real Kiss System on Booth](https://booth.pm/ja/items/5354575).
 
 ## License
 
