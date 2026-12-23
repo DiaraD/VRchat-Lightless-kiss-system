@@ -1,4 +1,4 @@
-![description](https://github.com/DiaraD/VRchat-Lightless-kiss-system/blob/main/VRChat_2026-12-23_16-02-03.422_3840x2160_wrld_8fb6757c-46c9-429c-8a0c-6b8e82c7cc52.png)
+![description](https://github.com/DiaraD/VRchat-Lightless-kiss-system/blob/main/VRChat_2026-12-23_16-03-05.098_3840x2160_wrld_8fb6757c-46c9-429c-8a0c-6b8e82c7cc52.png)
 
 # VRChat Lightless Kiss System
 
