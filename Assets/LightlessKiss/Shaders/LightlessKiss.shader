@@ -1,4 +1,4 @@
-// Lightless Kiss strand, v0.1.17.
+// Lightless Kiss strand, v0.1.18.
 // Independent implementation. Geometry is rebuilt in world space every frame from the
 // mouth origin and the nearest armed VRChat Material Contact target. No lights are used
 // as data carriers; world lighting is only sampled (light probes / main light colour)

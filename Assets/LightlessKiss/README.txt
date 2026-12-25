@@ -1,24 +1,33 @@
-LIGHTLESS KISS 0.1.17 — OWN MENU NAME
+LIGHTLESS KISS 0.1.18 — CLEAR MESSAGE ON OLD VRCHAT SDKS
 Standalone, light-free alternative to the Real Kiss System look for VRChat.
-Requires VRChat SDK 3.10.6+ (Material Contacts, VRC Head Chop) and VRCFury.
+*** REQUIRES VRCHAT SDK 3.10.6 OR NEWER *** (Material Contacts) and VRCFury.
+On an older SDK nothing is generated: update "VRChat SDK - Base" and
+"VRChat SDK - Avatars" in the VRChat Creator Companion first.
 
 INSTALL
 Extract this ZIP into the Unity project (it contains the Assets folder).
 Prefabs are generated on first load in Assets/LightlessKiss/Prefabs:
-  Lightless Kiss Mouth v0.1.17   (Armature Link -> Head)
+  Lightless Kiss Mouth v0.1.18   (Armature Link -> Head)
   Lightless Kiss Activator       (Armature Link -> Right Index Distal)
 Drag both directly under the avatar and move their markers to the lip centre
 and fingertip in the Scene view. Tools > Lightless Kiss > Generate or locate
 prefabs regenerates them if needed. The avatar FX and expression menu are
 never modified; VRCFury Full Controller merges a separate controller/menu.
 
-UPGRADING FROM 0.1.16 OR EARLIER
+UPGRADING FROM 0.1.17 OR EARLIER
 Easiest: delete the old mouth from the avatar and drag in the new
-"Lightless Kiss Mouth v0.1.17" prefab. Or keep it: Tools > Lightless Kiss >
+"Lightless Kiss Mouth v0.1.18" prefab. Or keep it: Tools > Lightless Kiss >
 Settings, drag the old mouth in, click "Reset zones, look and timing to
 original-like preset", then Apply settings. Apply rebuilds the controller
 (new timing logic), adds breath and the first-person Head Chop entry, and
 keeps the existing parameter IDs so saved menu choices survive.
+
+WHAT CHANGED IN 0.1.18
+- On a VRChat SDK older than 3.10.6 the script no longer fails to compile
+  with errors about writeToMaterials / shaderTargetRenderers. It now shows
+  one clear message telling you to update the SDK in VCC. (The shader's
+  VRCContacts.cginc include error remains until the SDK is updated.)
+- Verified to compile against Unity 2022.3.22f1 and VRChat SDK 3.10.7.
 
 WHAT CHANGED IN 0.1.17
 - The in-game submenu is now called "Lightless Kiss" (was "Real Kiss

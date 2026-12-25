@@ -8,7 +8,9 @@ A light-free alternative to the Real Kiss System look for VRChat avatars: a fine
 between your lips and a partner's mouth, an activator fingertip, or an SPS3 socket/plug, plus
 optional breath puffs after separating. Uses VRChat Material Contacts instead of lights.
 
-**Requires** VRChat SDK 3.10.6+ (Material Contacts, VRC Head Chop) and VRCFury.
+> **Requires VRChat SDK 3.10.6 or newer** and VRCFury. Update both in the VRChat Creator Companion
+> (Manage Project) before importing. On an older SDK the prefabs are not generated and Unity
+> shows a message asking you to update.
 
 ## Install
 
@@ -27,7 +29,7 @@ Full documentation, changelog and test plan: [`Assets/LightlessKiss/README.txt`]
 
 ## Status
 
-Version 0.1.17. Mouth-to-mouth and finger tested in game; SPS plug fixes in 0.1.16 not yet
+Version 0.1.18. Mouth-to-mouth and finger tested in game; SPS plug fixes in 0.1.16 not yet
 re-tested; SPS sockets and original-RKS compatibility untested.
 
 ## Performance cost

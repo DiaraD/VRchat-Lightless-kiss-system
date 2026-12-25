@@ -13,7 +13,7 @@ using VRC.SDK3.Avatars.ScriptableObjects;
 
 namespace LightlessKiss {
 public sealed class Setup : EditorWindow {
-    public const string Version="0.1.17";
+    public const string Version="0.1.18";
     const string PrefabFolder="Assets/LightlessKiss/Prefabs";
     const string Folder=PrefabFolder+"/Generated";
     const string SharedFolder=Folder+"/Shared";
@@ -79,12 +79,13 @@ public sealed class Setup : EditorWindow {
     static void OnLoad(){EditorApplication.delayCall+=AutoCreate;}
     static void AutoCreate(){
         if(EditorApplication.isPlayingOrWillChangePlaymode) return;
+        if(!SdkSupported()){ReportOldSdk(true);return;}
         if(EditorApplication.isCompiling || EditorApplication.isUpdating){EditorApplication.delayCall+=AutoCreate;return;}
         if(AssetDatabase.LoadAssetAtPath<GameObject>(MouthPath) && AssetDatabase.LoadAssetAtPath<GameObject>(FingerPath))return;
         try{GenerateMissing();}catch(Exception e){Debug.LogWarning("Lightless Kiss could not generate its prefabs: "+e.Message+". Use Tools > Lightless Kiss > Generate or locate prefabs after the SDK and VRCFury are ready.");}
     }
     [MenuItem("Tools/Lightless Kiss/Generate or locate prefabs")]
-    static void Locate(){try{GenerateMissing();var obj=AssetDatabase.LoadAssetAtPath<GameObject>(MouthPath);Selection.activeObject=obj;EditorGUIUtility.PingObject(obj);}catch(Exception e){Debug.LogException(e);}}
+    static void Locate(){if(!SdkSupported()){ReportOldSdk(false);return;}try{GenerateMissing();var obj=AssetDatabase.LoadAssetAtPath<GameObject>(MouthPath);Selection.activeObject=obj;EditorGUIUtility.PingObject(obj);}catch(Exception e){Debug.LogException(e);}}
     [MenuItem("Tools/Lightless Kiss/Settings")]
     [MenuItem("Tools/Lightless Kiss/Setup")]
     static void Open(){var w=GetWindow<Setup>("Lightless Kiss Settings");w.Load(Selection.activeTransform);}
@@ -142,6 +143,7 @@ public sealed class Setup : EditorWindow {
     }
     void OnGUI(){
         scroll=EditorGUILayout.BeginScrollView(scroll);
+        if(!SdkSupported()){EditorGUILayout.HelpBox(OldSdkMessage,MessageType.Error);EditorGUILayout.EndScrollView();return;}
         EditorGUILayout.HelpBox("Lightless Kiss "+Version+". Drag the mouth and activator prefabs into the avatar hierarchy and move their markers to the lips and fingertip. This window is only for optional settings.",MessageType.Info);
         if(GUILayout.Button("Locate prefabs in Project"))EditorApplication.delayCall+=Locate;
         var t=(Transform)EditorGUILayout.ObjectField("Mouth instance",selected,typeof(Transform),true);if(t!=selected)Load(t);
@@ -197,6 +199,44 @@ public sealed class Setup : EditorWindow {
     }
     void ApplyDelayed(){if(!this)return;Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();try{var note=Apply();AssetDatabase.SaveAssets();Undo.CollapseUndoOperations(group);status="Settings applied. Original avatar FX untouched."+(note!=null?"\n"+note:"");}catch(Exception e){Undo.RevertAllDownToGroup(group);status=e.Message;Debug.LogException(e);}finally{pending=false;Repaint();}}
 
+    // ------------------------------------------------------------------ SDK compatibility
+    // Material Contacts arrived in VRChat SDK 3.10.6. Its receiver fields are accessed by name,
+    // so this script still compiles on older SDKs and can tell the user what to update.
+    const string OldSdkMessage="Lightless Kiss needs VRChat SDK 3.10.6 or newer (Material Contacts). "+
+        "Open this project in the VRChat Creator Companion > Manage Project and update 'VRChat SDK - Base' and "+
+        "'VRChat SDK - Avatars', then reopen Unity. The shader error about VRCContacts.cginc also goes away after updating.";
+    const System.Reflection.BindingFlags MCFlags=System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+    static bool? sdkSupported;
+    static bool SdkSupported(){
+        if(sdkSupported==null){var t=typeof(VRCContactReceiver);sdkSupported=new[]{"shaderTargetRenderers","separateShaderParameter","writeToMaterials"}.All(n=>FindMember(t,n)!=null);}
+        return sdkSupported.Value;
+    }
+    static void ReportOldSdk(bool onLoad){
+        Debug.LogError(OldSdkMessage);
+        if(onLoad&&SessionState.GetBool("LightlessKiss.OldSdkShown",false))return;
+        SessionState.SetBool("LightlessKiss.OldSdkShown",true);
+        EditorUtility.DisplayDialog("Lightless Kiss: update the VRChat SDK",OldSdkMessage,"OK");
+    }
+    static System.Reflection.MemberInfo FindMember(Type t,string name){
+        for(;t!=null;t=t.BaseType){var f=t.GetField(name,MCFlags);if(f!=null)return f;var p=t.GetProperty(name,MCFlags);if(p!=null)return p;}
+        return null;
+    }
+    static object GetMC(object o,string name){
+        var m=FindMember(o.GetType(),name);
+        if(m is System.Reflection.FieldInfo f)return f.GetValue(o);
+        if(m is System.Reflection.PropertyInfo p)return p.GetValue(o);
+        return null;
+    }
+    static void SetMC(object o,string name,object value){
+        var m=FindMember(o.GetType(),name);
+        if(m is System.Reflection.FieldInfo f){f.SetValue(o,value);return;}
+        if(m is System.Reflection.PropertyInfo p&&p.CanWrite){p.SetValue(o,value);return;}
+        throw new Exception(OldSdkMessage);
+    }
+    static bool WritesMaterials(VRCContactReceiver c){return GetMC(c,"writeToMaterials") is bool b&&b;}
+    static string ShaderProp(VRCContactReceiver c){return GetMC(c,"separateShaderParameter") as string;}
+    static bool TargetsRenderer(VRCContactReceiver c,Renderer r){return GetMC(c,"shaderTargetRenderers") is System.Collections.IEnumerable e&&e.Cast<object>().Any(x=>ReferenceEquals(x,r));}
+
     // ------------------------------------------------------------------ helpers
     static float UniformScale(Transform t){var s=t.lossyScale;return Mathf.Max(.0001f,Mathf.Abs(s.x));}
     static float CheckedScale(Transform t){var s=t.lossyScale;float x=UniformScale(t);if(Mathf.Abs(Mathf.Abs(s.y)-x)>x*.03f||Mathf.Abs(Mathf.Abs(s.z)-x)>x*.03f)throw new Exception("Use approximately uniform scale on the mouth prefab.");return x;}
@@ -211,7 +251,7 @@ public sealed class Setup : EditorWindow {
     static void Record(UnityEngine.Object o){Undo.RecordObject(o,"Lightless Kiss settings");}
     static void Dirty(UnityEngine.Object o){EditorUtility.SetDirty(o);PrefabUtility.RecordPrefabInstancePropertyModifications(o);}
     static void Sender(GameObject g,List<string> tags,float scale){var c=g.AddComponent<VRCContactSender>();c.shapeType=ContactBase.ShapeType.Sphere;c.radius=.002f/scale;c.position=Vector3.zero;c.collisionTags=tags;c.localOnly=false;EditorUtility.SetDirty(c);}
-    static void Receiver(GameObject g,Renderer r,string prop,string parameter,List<string> tags,bool self,float radius){var c=g.AddComponent<VRCContactReceiver>();c.shapeType=ContactBase.ShapeType.Sphere;c.radius=radius;c.position=Vector3.zero;c.receiverType=ContactReceiver.ReceiverType.Proximity;c.allowOthers=true;c.allowSelf=self;c.localOnly=false;c.parameter=parameter;c.separateShaderParameter=prop;c.writeToMaterials=true;c.writeToMaterialsContactTags=false;c.shaderTargetRenderers=new Renderer[]{r};c.collisionTags=tags;EditorUtility.SetDirty(c);}
+    static void Receiver(GameObject g,Renderer r,string prop,string parameter,List<string> tags,bool self,float radius){var c=g.AddComponent<VRCContactReceiver>();c.shapeType=ContactBase.ShapeType.Sphere;c.radius=radius;c.position=Vector3.zero;c.receiverType=ContactReceiver.ReceiverType.Proximity;c.allowOthers=true;c.allowSelf=self;c.localOnly=false;c.parameter=parameter;SetMC(c,"separateShaderParameter",prop);SetMC(c,"writeToMaterials",true);SetMC(c,"writeToMaterialsContactTags",false);SetMC(c,"shaderTargetRenderers",new Renderer[]{r});c.collisionTags=tags;EditorUtility.SetDirty(c);}
     static void AddBoneLink(GameObject root,HumanBodyBones bone){
         var link=CreateFury(root,"CreateArmatureLink");
         // Prefer the public overload accepting a humanoid bone; never use an object reference to a temporary scene anchor.
@@ -286,14 +326,14 @@ public sealed class Setup : EditorWindow {
         if(!c){var g=Child(root,"Touch "+n);if(!EditorSceneManager.IsPreviewScene(g.scene)){Undo.RegisterCreatedObjectUndo(g,"Add close touch receiver");c=Undo.AddComponent<VRCContactReceiver>(g);}else c=g.AddComponent<VRCContactReceiver>();}
         Record(c);c.shapeType=ContactBase.ShapeType.Sphere;c.position=Vector3.zero;c.radius=near/CheckedScale(c.transform);
         c.receiverType=ContactReceiver.ReceiverType.Constant;c.allowOthers=true;c.allowSelf=self;c.localOnly=false;
-        c.parameter=enabled?prefix+"_Touch"+n:"";c.collisionTags=new List<string>(tags);c.writeToMaterials=false;c.enabled=enabled;Dirty(c);return c;
+        c.parameter=enabled?prefix+"_Touch"+n:"";c.collisionTags=new List<string>(tags);SetMC(c,"writeToMaterials",false);c.enabled=enabled;Dirty(c);return c;
     }
     static float PeerLeaderRadius(float mouthNear){return mouthNear*1.6f+.01f;}
     static VRCContactReceiver ConfigurePeerLeader(Transform root,VRCContactReceiver c,float mouthNear,string prefix){
         if(!c){var g=Child(root,"Peer Leader Receiver");if(!EditorSceneManager.IsPreviewScene(g.scene)){Undo.RegisterCreatedObjectUndo(g,"Add leader receiver");c=Undo.AddComponent<VRCContactReceiver>(g);}else c=g.AddComponent<VRCContactReceiver>();}
         Record(c);c.shapeType=ContactBase.ShapeType.Sphere;c.position=Vector3.zero;c.radius=PeerLeaderRadius(mouthNear)/CheckedScale(c.transform);
         c.receiverType=ContactReceiver.ReceiverType.Constant;c.allowOthers=true;c.allowSelf=false;c.localOnly=false;
-        c.parameter=prefix+"_PeerLeader";c.collisionTags=new List<string>{LeaderTag};c.writeToMaterials=false;c.enabled=true;Dirty(c);return c;
+        c.parameter=prefix+"_PeerLeader";c.collisionTags=new List<string>{LeaderTag};SetMC(c,"writeToMaterials",false);c.enabled=true;Dirty(c);return c;
     }
     static void SetReceiver(VRCContactReceiver c,List<string> tags,bool self,float radius,string parameter){Record(c);c.radius=radius/CheckedScale(c.transform);c.collisionTags=tags;c.allowSelf=self;c.parameter=parameter;Dirty(c);}
 
@@ -566,13 +606,13 @@ public sealed class Setup : EditorWindow {
         // Generated structure uses one strand and sibling contact objects.
         if(r.transform.parent!=root) return null;
         var senders=root.GetComponentsInChildren<VRCContactSender>(true).Where(x=>HasTag(x,MouthTag)).ToArray();
-        var receivers=root.GetComponentsInChildren<VRCContactReceiver>(true).Where(x=>x.shaderTargetRenderers!=null && x.shaderTargetRenderers.Contains(r)).ToArray();
-        var m=receivers.Where(x=>x.separateShaderParameter=="LK_Mouth").ToArray();
-        var f=receivers.Where(x=>x.separateShaderParameter=="LK_Finger").ToArray();
-        var sp=receivers.Where(x=>x.separateShaderParameter=="LK_Sps").ToArray();
-        var pl=receivers.Where(x=>x.separateShaderParameter=="LK_Plug").ToArray();
+        var receivers=root.GetComponentsInChildren<VRCContactReceiver>(true).Where(x=>TargetsRenderer(x,r)).ToArray();
+        var m=receivers.Where(x=>ShaderProp(x)=="LK_Mouth").ToArray();
+        var f=receivers.Where(x=>ShaderProp(x)=="LK_Finger").ToArray();
+        var sp=receivers.Where(x=>ShaderProp(x)=="LK_Sps").ToArray();
+        var pl=receivers.Where(x=>ShaderProp(x)=="LK_Plug").ToArray();
         if(senders.Length!=1||m.Length!=1||f.Length!=1||sp.Length>1||pl.Length>1||!r.GetComponent<MeshFilter>())return null;
-        var touches=root.GetComponentsInChildren<VRCContactReceiver>(true).Where(x=>!x.writeToMaterials).ToArray();
+        var touches=root.GetComponentsInChildren<VRCContactReceiver>(true).Where(x=>!WritesMaterials(x)).ToArray();
         Func<string,VRCContactReceiver> getTouch=n=>touches.FirstOrDefault(x=>x.transform.parent==root && (x.gameObject.name=="Touch "+n || (!string.IsNullOrEmpty(x.parameter)&&x.parameter.EndsWith("_Touch"+n,StringComparison.Ordinal))));
         var breath=root.GetComponentsInChildren<ParticleSystem>(true).FirstOrDefault(p=>p.transform.parent==root&&IsBreath(p));
         var leaderSender=root.GetComponentsInChildren<VRCContactSender>(true).FirstOrDefault(x=>x.transform.parent==root&&HasTag(x,LeaderTag));
